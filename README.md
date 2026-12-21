@@ -13,9 +13,20 @@ external ID ShieldSwarm generated for it.
 The `shieldswarm_aws_waf_connection` resource prepares a pending connection and
 exports the values this module needs. `shieldswarm_aws_waf_connection_verification`
 then verifies the role and activates the connection. Terraform orders the three
-steps for you.
+steps for you. Use Terraform 1.11 or later with the provider. Set
+`SHIELDSWARM_API_KEY` and `SHIELDSWARM_WORKSPACE` in the environment.
 
 ```hcl
+terraform {
+  required_version = ">= 1.11"
+  required_providers {
+    shieldswarm = {
+      source  = "shieldswarm/shieldswarm"
+      version = "~> 0.1.0"
+    }
+  }
+}
+
 provider "aws" {
   region              = "eu-west-1"
   allowed_account_ids = ["123456789012"]
@@ -31,7 +42,7 @@ resource "shieldswarm_aws_waf_connection" "prod" {
 
 module "shieldswarm_role" {
   source  = "shieldswarm/waf-role/aws"
-  version = "~> 1.0"
+  version = "~> 0.1.0"
 
   principal_arn      = shieldswarm_aws_waf_connection.prod.trusted_principal_arn
   external_id        = shieldswarm_aws_waf_connection.prod.external_id
@@ -43,8 +54,8 @@ module "shieldswarm_role" {
 }
 
 resource "shieldswarm_aws_waf_connection_verification" "prod" {
-  connection = shieldswarm_aws_waf_connection.prod.name
-  role_arn   = module.shieldswarm_role.role_arn
+  connection_name = shieldswarm_aws_waf_connection.prod.name
+  role_arn        = module.shieldswarm_role.role_arn
 }
 ```
 
@@ -54,18 +65,26 @@ role against the connection's settings when it verifies.
 
 ## Usage without the provider
 
-Start the connection in the ShieldSwarm console, copy its principal ARN,
-external ID and connection ID into the module, then paste `role_arn` into
-**Verify connection**.
+Start the connection in the ShieldSwarm console. Supply its principal ARN,
+external ID and connection ID as Terraform variables. Replace the example
+account, region and Web ACL ARN with your own. After applying, paste
+`role_arn` into **Verify connection**.
 
 ```hcl
+variable "principal_arn" { type = string }
+variable "connection_id" { type = string }
+variable "external_id" {
+  type      = string
+  sensitive = true
+}
+
 module "shieldswarm_role" {
   source  = "shieldswarm/waf-role/aws"
-  version = "~> 1.0"
+  version = "~> 0.1.0"
 
-  principal_arn        = "<principal ARN from setup>"
-  external_id          = "<external ID from setup>"
-  connection_id        = "<connection UUID from setup>"
+  principal_arn        = var.principal_arn
+  external_id          = var.external_id
+  connection_id        = var.connection_id
   account_id           = "123456789012"
   regions              = ["eu-west-2"]
   permission_profile   = "exact_arns"
