@@ -121,7 +121,7 @@ Review `terraform plan` before you apply.
 | Name | Version |
 | --- | --- |
 | Terraform | `>= 1.9.0` |
-| `hashicorp/aws` | `6.13.0` |
+| `hashicorp/aws` | `>= 6.13.0, < 7.0.0` |
 
 Supported: commercial AWS partitions, WAFv2 regional and CloudFront Web ACLs.
 
